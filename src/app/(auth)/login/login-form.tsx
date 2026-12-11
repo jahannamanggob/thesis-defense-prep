@@ -7,9 +7,12 @@ import { AlertCircle, Eye, EyeOff } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
-// NEW: the student / admin switch buttons shown at the top of the page
+// The student / admin switch buttons shown at the top of the page
 import { RoleSwitch } from "@/components/auth/role-switch";
+// NEW: Google sign-in button (students only)
+import { GoogleButton } from "@/components/auth/google-button";
 
+// Messages shown when the page is opened with ?error=... (set by the proxy or the callback route)
 const PARAM_ERRORS: Record<string, string> = {
   deactivated: "Your account has been deactivated. Please contact the administrator.",
   link: "That link is invalid or has expired. Please request a new one.",
@@ -21,10 +24,11 @@ export function LoginForm() {
   const params = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [show, setShow] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [show, setShow] = useState(false);       // show / hide the password
+  const [loading, setLoading] = useState(false); // true while signing in
   const [error, setError] = useState<string | null>(PARAM_ERRORS[params.get("error") ?? ""] ?? null);
 
+  // Email + password sign-in
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -44,6 +48,7 @@ export function LoginForm() {
       );
       return;
     }
+    // Read the role from the database (protected by RLS)
     const { data: profile } = await supabase.from("profiles").select("role, is_active").eq("id", data.user.id).single();
     if (profile?.role === "admin") {
       // Admins have their own sign-in page (/admin/login); the student portal does not admit them.
@@ -58,7 +63,7 @@ export function LoginForm() {
       setError(PARAM_ERRORS.deactivated);
       return;
     }
-    await supabase.rpc("log_login");
+    await supabase.rpc("log_login"); // record the sign-in in activity_logs
     const next = params.get("next");
     router.replace(next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/admin") ? next : "/dashboard");
     router.refresh();
@@ -66,11 +71,12 @@ export function LoginForm() {
 
   return (
     <div>
-      {/* NEW: "Sign in as student" / "Sign in as admin" buttons; the student one is highlighted here */}
+      {/* "Sign in as student" / "Sign in as admin" buttons; the student one is highlighted here */}
       <RoleSwitch active="student" />
       <h1 className="font-serif text-3xl font-bold text-slate-900">Student sign-in</h1>
       <p className="mt-2 text-sm text-slate-500">Sign in to continue preparing for your defense.</p>
 
+      {/* Red error box (wrong password, deactivated account, expired link, ...) */}
       {error && (
         <div className="mt-6 flex gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
@@ -103,6 +109,7 @@ export function LoginForm() {
               className="pr-10"
               required
             />
+            {/* Eye button: toggles password visibility */}
             <button
               type="button"
               onClick={() => setShow((s) => !s)}
@@ -122,13 +129,21 @@ export function LoginForm() {
           Sign in
         </Button>
       </form>
+
+      {/* NEW: divider + "Continue with Google" (students only; the admin portal stays email + password) */}
+      <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-wide text-slate-400" aria-hidden>
+        <span className="h-px flex-1 bg-slate-200" />
+        or
+        <span className="h-px flex-1 bg-slate-200" />
+      </div>
+      <GoogleButton next={params.get("next")} />
+
       <p className="mt-6 text-center text-sm text-slate-500">
         New here?{" "}
         <Link href="/signup" prefetch={false} className="font-medium text-brand-700 hover:underline">
           Create a student account
         </Link>
       </p>
-      {/* REMOVED: the small "Administrator? Sign in to the admin portal" link, replaced by the buttons above */}
     </div>
   );
 }
