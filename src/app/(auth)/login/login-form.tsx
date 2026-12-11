@@ -7,6 +7,8 @@ import { AlertCircle, Eye, EyeOff } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
+// NEW: the student / admin switch buttons shown at the top of the page
+import { RoleSwitch } from "@/components/auth/role-switch";
 
 const PARAM_ERRORS: Record<string, string> = {
   deactivated: "Your account has been deactivated. Please contact the administrator.",
@@ -64,6 +66,8 @@ export function LoginForm() {
 
   return (
     <div>
+      {/* NEW: "Sign in as student" / "Sign in as admin" buttons; the student one is highlighted here */}
+      <RoleSwitch active="student" />
       <h1 className="font-serif text-3xl font-bold text-slate-900">Student sign-in</h1>
       <p className="mt-2 text-sm text-slate-500">Sign in to continue preparing for your defense.</p>
 
@@ -124,12 +128,7 @@ export function LoginForm() {
           Create a student account
         </Link>
       </p>
-      <p className="mt-3 text-center text-xs text-slate-500">
-        Administrator?{" "}
-        <Link href="/admin/login" prefetch={false} className="font-medium text-slate-700 underline-offset-2 hover:underline">
-          Sign in to the admin portal
-        </Link>
-      </p>
+      {/* REMOVED: the small "Administrator? Sign in to the admin portal" link, replaced by the buttons above */}
     </div>
   );
 }

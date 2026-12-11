@@ -7,6 +7,8 @@ import { AlertCircle, Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
+// NEW: the student / admin switch buttons shown at the top of the card
+import { RoleSwitch } from "@/components/auth/role-switch";
 
 /** One message for every failure, so the form never reveals which emails are admin accounts. */
 const DENIED = "Invalid credentials or insufficient permissions.";
@@ -110,6 +112,8 @@ export function AdminLoginForm() {
   return (
     <div className="w-full max-w-md">
       <div className="rounded-2xl bg-white p-6 text-slate-800 shadow-pop sm:p-8">
+        {/* NEW: "Sign in as student" / "Sign in as admin" buttons; the admin one is highlighted here */}
+        <RoleSwitch active="admin" />
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-900 text-accent-300">
             <ShieldCheck className="h-6 w-6" aria-hidden />
