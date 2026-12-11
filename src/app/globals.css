@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Design tokens — an academic palette: deep navy (trust, focus) with a
+   graduation-gold accent used sparingly for highlights.
+   --------------------------------------------------------------------------- */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-serif-display), ui-serif, Georgia, serif;
+
+  --color-brand-50: #f1f5fb;
+  --color-brand-100: #dfe8f5;
+  --color-brand-200: #c0d1ea;
+  --color-brand-300: #93b0d8;
+  --color-brand-400: #6189c1;
+  --color-brand-500: #406aa8;
+  --color-brand-600: #30538c;
+  --color-brand-700: #284472;
+  --color-brand-800: #233a5f;
+  --color-brand-900: #1d2f4c;
+  --color-brand-950: #131f33;
+
+  /* Muted text: a slightly deeper slate-500 than Tailwind's default so secondary text
+     reaches WCAG AA (4.5:1) even on tinted cards (slate-100, brand-50, accent-50). */
+  --color-slate-500: #56657b;
+
+  --color-accent-50: #fdf8eb;
+  --color-accent-100: #f9edc8;
+  --color-accent-300: #edc65c;
+  --color-accent-500: #d49b1c;
+  --color-accent-600: #b77c14;
+  --color-accent-700: #925c14;
+
+  --radius-card: 0.875rem;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06);
+  --shadow-pop: 0 10px 30px -10px rgb(15 23 42 / 0.25);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Base element styles live in the "base" layer so that utility classes
+   (e.g. text-white on a heading inside a dark card) always override them. */
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-800 antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  h1, h2, h3 {
+    @apply text-slate-900;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+/* Visible keyboard focus everywhere (WCAG 2.4.7). In the base layer so an
+   element that is focused only for screen readers can opt out with outline-none. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(15 23 42 / 0.45);
+  backdrop-filter: blur(2px);
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.animate-pop-in { animation: pop-in 160ms ease-out; }
+
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+  .print-break { break-inside: avoid; }
+}
